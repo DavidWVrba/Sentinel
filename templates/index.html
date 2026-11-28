@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel | Capture Analysis</title>
+<style>
+:root{color-scheme:dark;background:#101822;color:#e6eef8;font:16px system-ui}body{margin:auto;max-width:880px;padding:30px 18px}h1{font-size:2.5rem;margin:0;color:#a4f3d6}h2{margin-top:0}section,article{padding:18px;background:#172537;border:1px solid #34475a;border-radius:12px;margin:15px 0}button{padding:8px 12px;background:#a4f3d6;color:#142826;border:0;border-radius:6px;font:inherit;cursor:pointer}input,label,button{margin:4px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #34475a;overflow-wrap:anywhere}.error{color:#ffc4a6}p,span{overflow-wrap:anywhere}
+</style>
+<main>
+<h1>Sentinel</h1>
+<p>Analyze a saved packet capture and inspect evidence behind traffic findings.</p>
+<section>
+<form action="/analyze" method="post" enctype="multipart/form-data">
+<label for="capture">Packet capture</label>
+<input id="capture" type="file" name="capture" accept=".pcap,.pcapng">
+<button type="submit">Analyze capture</button><br>
+<label><input type="checkbox" name="summarize"> Request a Bedrock summary when configured</label><br>
+<button name="sample" value="ordinary">Try ordinary traffic</button>
+<button name="sample" value="port_burst">Try port burst</button>
+</form>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+</section>
+{% if report %}
+<section>
+<h2>{{ name }}</h2>
+<p>{{ report.packets }} packets · {{ report.hosts }} IP addresses · {{ report.flows }} directed address pairs</p>
+{% if report.truncated %}<p>Results cover the first {{ report.packets }} packets.</p>{% endif %}
+<p>{% for label, count in report.protocols %}{{ label }}: {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% if summary %}<h3>Bedrock summary</h3><p>{{ summary }}</p>{% endif %}
+</section>
+<section>
+<h2>Findings</h2>
+{% for finding in report.findings %}
+<article><h3>TCP port burst</h3>
+<p>{{ finding.source }} → {{ finding.destination }}</p>
+<p>{{ finding.attempts }} initial connection attempts across {{ finding.ports|length }} destination ports.</p>
+<p>{{ finding.start }} to {{ finding.end }}</p>
+<p>Ports: {{ finding.ports|join(', ') }}</p></article>
+{% else %}<p>No TCP port burst matched the rule in this capture.</p>{% endfor %}
+</section>
+<section>
+<h2>Most active address pairs</h2>
+<table><thead><tr><th>Source</th><th>Destination</th><th>Packets</th></tr></thead><tbody>
+{% for pair, count in report.pairs %}<tr><td>{{ pair[0] }}</td><td>{{ pair[1] }}</td><td>{{ count }}</td></tr>{% endfor %}
+</tbody></table>
+</section>
+{% endif %}
+</main>
+</html>
