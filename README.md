@@ -1,3 +1,5 @@
+![Sentinel banner showing an empty network operations workstation and highlighted packet activity](assets/readme-banner.jpg)
+
 # Sentinel
 
 Sentinel is a defensive packet-capture dashboard for saved Wireshark captures. Upload an Ethernet PCAP or PCAPNG to see protocol counts, communicating IP addresses, and evidence of TCP connection bursts.
